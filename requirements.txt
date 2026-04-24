@@ -1,0 +1,7 @@
+spacy>=3.5,<4.0
+networkx>=3.0
+dowhy>=0.11
+pandas>=1.5
+numpy>=1.23
+scipy>=1.10
+scikit-learn>=1.2
