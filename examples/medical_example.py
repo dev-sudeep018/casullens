@@ -15,6 +15,9 @@ Run with:
     python examples/medical_example.py
 """
 
+import pathlib, sys
+sys.path.insert(0, str(pathlib.Path(__file__).parent.parent))
+
 import numpy as np
 import pandas as pd
 

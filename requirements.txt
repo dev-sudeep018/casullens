@@ -1,4 +1,6 @@
 spacy>=3.5,<4.0
+# spaCy English model (not auto-installed via pip):
+#   python -m spacy download en_core_web_sm
 networkx>=3.0
 dowhy>=0.11
 pandas>=1.5

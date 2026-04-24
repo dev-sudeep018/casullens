@@ -9,6 +9,9 @@ LLM-style text and prints both the structured claim list and the
 human-readable report.
 """
 
+import pathlib, sys
+sys.path.insert(0, str(pathlib.Path(__file__).parent.parent))
+
 from causallens import CausalLens
 
 

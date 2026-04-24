@@ -36,6 +36,8 @@ setup(
     extras_require={
         "dev": ["pytest>=7.0", "pytest-cov>=4.0"],
     },
+    # spaCy language models are not pip-installable as normal packages.
+    # After installation run: python -m spacy download en_core_web_sm
     classifiers=[
         "Development Status :: 4 - Beta",
         "Intended Audience :: Developers",

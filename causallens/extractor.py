@@ -118,12 +118,18 @@ class ClaimExtractor:
     # ------------------------------------------------------------------
     @staticmethod
     def _load_pipeline(model: str) -> Language:
+        import warnings
+
         try:
             return spacy.load(model)
         except OSError:
-            # Fall back to blank English so the library still works without
-            # the extra model download. The blank pipeline has a tokenizer
-            # and a sentencizer, which is all the matcher needs.
+            warnings.warn(
+                f"spaCy model '{model}' not found; falling back to rule-based "
+                "extraction (lower accuracy). Install the model with:\n"
+                f"  python -m spacy download {model}",
+                UserWarning,
+                stacklevel=3,
+            )
             nlp = spacy.blank("en")
             if "sentencizer" not in nlp.pipe_names:
                 nlp.add_pipe("sentencizer")
@@ -211,6 +217,17 @@ class ClaimExtractor:
 
             cause_text = self._clean_phrase(cause_span)
             effect_text = self._clean_phrase(effect_span)
+
+            # Skip backward cues whose effect span overlaps the immediately
+            # preceding forward cue's effect — these are in-sentence mechanism
+            # annotations ("A causes B due to C"), not independent claims.
+            if direction == "backward":
+                last_fwd_effect = last_effect_by_dir.get("forward", "")
+                if last_fwd_effect and effect_text:
+                    e_low = effect_text.lower().strip()
+                    f_low = last_fwd_effect.lower().strip()
+                    if e_low == f_low or e_low in f_low or f_low in e_low:
+                        continue
 
             # Coordination with the previous same-direction cue, e.g.
             # "X causes A and also causes B" => cause of the 2nd cue is X.

@@ -92,7 +92,8 @@ class CausalLens:
         graph = CausalGraph.from_claims(claims)
         verdicts = self.verifier.verify(graph)
         summary = self._summarize(verdicts)
-        report = self._format_report(text, verdicts, summary)
+        used_synthetic = self.verifier.data is None and bool(claims)
+        report = self._format_report(text, verdicts, summary, used_synthetic=used_synthetic)
         return VerificationResult(
             text=text,
             claims=claims,
@@ -145,12 +146,21 @@ class CausalLens:
         text: str,
         verdicts: List[Verdict],
         summary: Dict[str, int],
+        used_synthetic: bool = False,
     ) -> str:
         lines: List[str] = []
         lines.append("CausalLens verification report")
         lines.append("=" * 40)
         lines.append(f"Input length: {len(text)} characters")
         lines.append(f"Claims found: {len(verdicts)}")
+        if used_synthetic:
+            lines.append("")
+            lines.append(
+                "WARNING: No real observational data supplied. Verdicts are based on "
+                "synthetic data generated from the extracted graph structure and do "
+                "not reflect real-world causal evidence. Pass a DataFrame to "
+                "CausalVerifier(data=...) for meaningful results."
+            )
         if not verdicts:
             lines.append("")
             lines.append("No causal claims detected.")
